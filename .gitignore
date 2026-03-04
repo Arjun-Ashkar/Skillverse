@@ -1,0 +1,29 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE / Editor Settings
+.vscode/
+.idea/
+
+# Database Files
+*.db
+*.sqlite3
+
+# OS Generated
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Frontend Dependencies (if you handle them separately later)
+node_modules/
+dist/
+
+# Large Datasets (Optional - if you don't want to track them)
+student_academic_placement_performance_dataset.csv
