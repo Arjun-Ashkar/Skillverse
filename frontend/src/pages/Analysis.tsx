@@ -16,13 +16,11 @@ import {
     ChevronRight,
     Search
 } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
 import { getProfiles, loadProfile, predictPlacement, searchCourses, type StudentProfile, type PredictionResponse, type CourseRecommendation } from '../api';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Skeleton } from '../components/ui/Skeleton';
 
 export const Analysis = () => {
-    const { user } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const printRef = useRef<HTMLDivElement>(null);
@@ -135,10 +133,8 @@ export const Analysis = () => {
     };
 
     useEffect(() => {
-        if (user) {
-            runAnalysis();
-        }
-    }, [user, navigate, location.state]);
+        runAnalysis();
+    }, [location.state]);
 
     if (loading) return (
         <div className="space-y-6 animate-pulse max-w-7xl mx-auto p-4">

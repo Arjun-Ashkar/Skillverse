@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { GlassCard } from '../components/ui/GlassCard';
-import { useAuth } from '../hooks/useAuth';
 import { Send, Bot, User, Play, Award, AlertCircle, Lightbulb, Loader2 } from 'lucide-react';
 import { generateQuestions } from '../api';
 
@@ -42,7 +41,6 @@ type Message = {
 };
 
 export const Interview = () => {
-    const { user } = useAuth();
     const [started, setStarted] = useState(false);
     const [role, setRole] = useState('Software Engineer');
     const [questions, setQuestions] = useState<QuestionData[]>([]);

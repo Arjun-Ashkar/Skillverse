@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, Navigate } from 'react-router-dom';
 import { LayoutDashboard, User, FileText, Activity, LogOut, Command, Bell, Bot } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CommandPalette } from '../components/CommandPalette';
@@ -8,7 +8,25 @@ import { Logo } from '../components/ui/Logo';
 
 export const DashboardLayout = () => {
     const location = useLocation();
-    const { user, logout } = useAuth();
+    const { user, loading: authLoading, logout } = useAuth();
+    const [showNotifications, setShowNotifications] = useState(false);
+
+    // Show loading while checking authentication
+    if (authLoading) {
+        return (
+            <div className="min-h-screen bg-[#030712] flex items-center justify-center">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 animate-pulse" />
+                    <p className="text-slate-400 text-sm">Loading...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Redirect to login if not authenticated
+    if (!user) {
+        return <Navigate to="/login" replace />;
+    }
 
     const NAV_ITEMS = [
         { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
@@ -17,8 +35,6 @@ export const DashboardLayout = () => {
         { icon: Bot, label: 'Mock Interview', path: '/interview' },
         { icon: FileText, label: 'History', path: '/history' },
     ];
-
-    const [showNotifications, setShowNotifications] = useState(false);
 
     return (
         <div className="flex h-screen w-full bg-[#030712] text-white overflow-hidden font-sans">

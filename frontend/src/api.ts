@@ -285,6 +285,19 @@ export async function getProfiles(): Promise<{ profiles: SavedProfile[] }> {
   return handleResponse(response);
 }
 
+// Load the latest profile in a single call
+export async function loadLatestProfile(): Promise<StudentProfile | null> {
+  const token = getToken();
+  if (!token) throw new Error('Not authenticated');
+
+  const response = await fetch(`${API_BASE}/profiles/latest`, {
+    headers: { 'Authorization': `Bearer ${token}` },
+  });
+
+  const data = await handleResponse(response);
+  return data.profile || null;
+}
+
 // Load a specific profile
 export async function loadProfile(profileId: number): Promise<StudentProfile> {
   const token = getToken();

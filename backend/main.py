@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
+from web_search import search_courses as web_search_courses
 from schemas import StudentProfile, PredictionResponse, PlacementSummary
 from ml_model import placement_model
 from recommendation_engine import recommendation_engine
@@ -349,6 +350,46 @@ async def get_profiles(
     }
 
 
+@app.get("/profiles/latest")
+async def get_latest_profile(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Get the most recent saved profile for current user in a single call."""
+    profile = db.query(StudentProfileDB).filter(
+        StudentProfileDB.user_id == current_user.id
+    ).order_by(StudentProfileDB.created_at.desc()).first()
+
+    if not profile:
+        return {"profile": None}
+
+    return {
+        "profile": {
+            "id": profile.id,
+            "name": profile.name,
+            "degree": profile.degree,
+            "branch": profile.branch,
+            "year": profile.year,
+            "target_role": profile.target_role,
+            "cgpa": profile.cgpa,
+            "ssc_percentage": profile.ssc_percentage,
+            "hsc_percentage": profile.hsc_percentage,
+            "degree_percentage": profile.degree_percentage,
+            "entrance_exam_score": profile.entrance_exam_score,
+            "technical_skill_score": profile.technical_skill_score,
+            "soft_skill_score": profile.soft_skill_score,
+            "internship_count": profile.internship_count,
+            "live_projects": profile.live_projects,
+            "work_experience_months": profile.work_experience_months,
+            "certifications": profile.certifications,
+            "attendance_percentage": profile.attendance_percentage,
+            "backlogs": profile.backlogs,
+            "extracurricular_activities": profile.extracurricular_activities,
+            "current_skills": profile.current_skills or [],
+        }
+    }
+
+
 @app.get("/profiles/{profile_id}")
 async def get_profile(
     profile_id: int,
@@ -466,7 +507,7 @@ async def search_courses(request: CourseSearchRequest):
             raise HTTPException(status_code=400, detail="Query is required")
             
         print(f"Searching courses for: {request.query}")
-        courses = web_search.search_courses(request.query)
+        courses = web_search_courses(request.query)
         return {"courses": courses}
     except Exception as e:
         print(f"Error searching courses: {e}")

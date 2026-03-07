@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { GlassCard } from '../components/ui/GlassCard';
-import { useAuth } from '../hooks/useAuth';
 import type { StudentProfile } from '../api';
-import { uploadResume, saveProfile, loadProfile, getProfiles } from '../api';
+import { uploadResume, saveProfile, loadLatestProfile } from '../api';
 import { Upload, Save, Check, BookOpen, Briefcase, Cpu, GraduationCap, Sparkles } from 'lucide-react';
 
 // --- Sub-components moved OUTSIDE to prevent re-mounting/flickering ---
@@ -80,7 +79,6 @@ const NumberInput = ({ label, value, field, min = 0, max = 100, step, onChange }
 };
 
 export const Profile = () => {
-    useAuth();
     const [profile, setProfile] = useState<StudentProfile>({
         cgpa: 0,
         ssc_percentage: 0,
@@ -102,21 +100,23 @@ export const Profile = () => {
     });
 
     const [loading, setLoading] = useState(false);
+    const [pageLoading, setPageLoading] = useState(true);
     const [analyzingResume, setAnalyzingResume] = useState(false);
     const [saveSuccess, setSaveSuccess] = useState(false);
     const [newSkill, setNewSkill] = useState('');
 
-    // Load initial data
+    // Load initial data — single API call instead of two
     useEffect(() => {
         async function load() {
             try {
-                const saved = await getProfiles();
-                if (saved.profiles && saved.profiles.length > 0) {
-                    const latest = await loadProfile(saved.profiles[0].id);
+                const latest = await loadLatestProfile();
+                if (latest) {
                     setProfile(prev => ({ ...prev, ...latest }));
                 }
             } catch (e) {
                 console.error("No existing profile loaded", e);
+            } finally {
+                setPageLoading(false);
             }
         }
         load();

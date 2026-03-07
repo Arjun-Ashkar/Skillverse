@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GlassCard, StatCard } from '../components/ui/GlassCard';
 import { TrendingUp, Zap, Target, Activity, Sparkles, ArrowRight } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
 import type { SavedProfile, StudentProfile } from '../api';
 import { getProfiles, loadProfile } from '../api';
 import {
@@ -29,7 +28,6 @@ ChartJS.register(
 );
 
 export const Dashboard = () => {
-    const { user } = useAuth();
     const [loading, setLoading] = useState(true);
     const [profiles, setProfiles] = useState<SavedProfile[]>([]);
     const [currentStats, setCurrentStats] = useState<StudentProfile | null>(null);
@@ -37,14 +35,12 @@ export const Dashboard = () => {
     useEffect(() => {
         async function fetchData() {
             try {
-                if (user) {
-                    const data = await getProfiles();
-                    setProfiles(data.profiles || []);
-                    if (data.profiles && data.profiles.length > 0) {
-                        const latest = data.profiles[0];
-                        const details = await loadProfile(latest.id);
-                        setCurrentStats(details);
-                    }
+                const data = await getProfiles();
+                setProfiles(data.profiles || []);
+                if (data.profiles && data.profiles.length > 0) {
+                    const latest = data.profiles[0];
+                    const details = await loadProfile(latest.id);
+                    setCurrentStats(details);
                 }
             } catch (e) {
                 console.error("Failed to load dashboard data", e);
@@ -53,7 +49,7 @@ export const Dashboard = () => {
             }
         }
         fetchData();
-    }, [user]);
+    }, []);
 
     // Chart Data with Premium Styling
     const radarData = currentStats ? {
@@ -168,7 +164,7 @@ export const Dashboard = () => {
                     </div>
 
                     <h1 className="text-4xl md:text-5xl font-bold text-white mb-3 font-outfit">
-                        {getWelcomeMsg()}, <span className="text-gradient">{user?.name || 'Guest'}</span>!
+                        {getWelcomeMsg()}, <span className="text-gradient">Student</span>!
                     </h1>
 
                     <p className="text-slate-300 max-w-2xl text-lg leading-relaxed">

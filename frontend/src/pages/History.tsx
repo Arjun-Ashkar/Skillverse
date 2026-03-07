@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GlassCard } from '../components/ui/GlassCard';
-import { useAuth } from '../hooks/useAuth';
 import type { SavedProfile } from '../api';
 import { getProfiles } from '../api';
 import { FileText, Calendar, ChevronRight } from 'lucide-react';
 import { Skeleton } from '../components/ui/Skeleton';
 
 export const History = () => {
-    const { user } = useAuth();
     const navigate = useNavigate();
     const [profiles, setProfiles] = useState<SavedProfile[]>([]);
     const [loading, setLoading] = useState(true);
@@ -16,14 +14,8 @@ export const History = () => {
     useEffect(() => {
         async function load() {
             try {
-                if (user) {
-                    console.log("Loading history for user:", user);
-                    const data = await getProfiles();
-                    console.log("Profiles loaded:", data);
-                    setProfiles(data.profiles || []);
-                } else {
-                    console.log("No user found in useAuth");
-                }
+                const data = await getProfiles();
+                setProfiles(data.profiles || []);
             } catch (e) {
                 console.error("Failed to load history", e);
             } finally {
@@ -31,7 +23,7 @@ export const History = () => {
             }
         }
         load();
-    }, [user]);
+    }, []);
 
     return (
         <div className="space-y-8 animate-fade-in max-w-5xl mx-auto">
